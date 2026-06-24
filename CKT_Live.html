@@ -1,0 +1,1430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>CheckaTruck — Call Companion</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+:root{
+  --or:#f97316;--or2:#ea6c0a;
+  --nv:#0a1628;--nv2:#1a3358;
+  --wh:#ffffff;--bg:#f8f9fb;
+  --bd:#e2e8f0;--tx:#1e293b;--mu:#64748b;
+  --gr:#16a34a;--grb:#dcfce7;
+  --am:#d97706;--amb:#fef3c7;
+  --rd:#dc2626;--rdb:#fee2e2;
+  --bl:#2563eb;--blb:#dbeafe;
+  --pu:#7c3aed;--pub:#ede9fe;
+}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--nv);color:var(--tx);min-height:100vh;font-size:16px;}
+.screen{display:none;min-height:100vh;flex-direction:column;}
+.screen.active{display:flex;}
+
+/* HEADER */
+.hdr{background:var(--nv);padding:14px 18px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;border-bottom:1px solid var(--nv2);}
+.logo{color:var(--or);font-weight:700;font-size:17px;}
+.logo b{color:var(--wh);}
+.badge{background:var(--nv2);color:var(--wh);font-size:12px;font-weight:700;padding:5px 12px;border-radius:20px;}
+.back{background:none;border:none;color:var(--or);font-size:28px;cursor:pointer;padding:2px 10px 2px 0;line-height:1;min-width:36px;text-align:left;}
+
+/* CONTENT */
+.cnt{flex:1;padding:16px;background:var(--bg);overflow-y:auto;}
+
+/* BOTTOM NAV */
+.bnav{background:var(--wh);border-top:1px solid var(--bd);display:grid;grid-template-columns:repeat(4,1fr);padding:8px 0 22px;position:sticky;bottom:0;}
+.ni{display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px;border:none;background:none;color:var(--mu);font-size:10px;font-weight:600;cursor:pointer;}
+.ni.on{color:var(--or);}
+.ni-ic{font-size:22px;}
+
+/* CARDS */
+.card{background:var(--wh);border-radius:14px;padding:16px;margin-bottom:12px;border:1px solid var(--bd);}
+.ct{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:var(--mu);margin-bottom:10px;}
+
+/* BUTTONS */
+.btn{display:block;width:100%;padding:16px;border-radius:12px;border:none;font-size:16px;font-weight:700;cursor:pointer;text-align:center;margin-bottom:10px;font-family:inherit;}
+.btn:active{opacity:.85;}
+.btn-or{background:var(--or);color:var(--wh);}
+.btn-nv{background:var(--nv);color:var(--wh);}
+.btn-out{background:var(--wh);color:var(--tx);border:2px solid var(--bd);}
+.btn-gr{background:var(--gr);color:var(--wh);}
+.btn-red{background:var(--rd);color:var(--wh);}
+.btn-sm{padding:10px 14px;font-size:14px;border-radius:10px;border:2px solid var(--bd);font-weight:600;cursor:pointer;background:var(--wh);color:var(--tx);font-family:inherit;}
+.btn-sm:active{opacity:.8;}
+.btn-sm.on{border-color:var(--or);color:var(--or);background:#fff7ed;}
+.mb0{margin-bottom:0;}
+
+/* CALL STAGE */
+.stage{background:var(--nv);border-radius:14px;padding:16px;margin-bottom:12px;}
+.slbl{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--or);margin-bottom:8px;}
+.sline{color:var(--wh);font-size:16px;font-weight:600;line-height:1.5;background:var(--nv2);border-radius:10px;padding:14px;border-left:3px solid var(--or);margin-bottom:8px;}
+.sline:last-child{margin-bottom:0;}
+.sline.sm{font-size:14px;font-weight:400;}
+
+/* BULLETS */
+.bul{list-style:none;padding:0;}
+.bul li{font-size:15px;padding:7px 0 7px 22px;position:relative;line-height:1.4;border-bottom:1px solid rgba(255,255,255,.07);}
+.bul li:last-child{border-bottom:none;}
+.bul li::before{content:'▸';position:absolute;left:0;color:var(--or);font-size:12px;top:9px;}
+.bul.dk li{color:var(--wh);}
+.bul.lt li{color:var(--tx);border-bottom-color:var(--bd);}
+.bul.lt li::before{color:var(--or);}
+
+/* BRANCH BUTTONS */
+.bgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px;}
+.bgrid.single{grid-template-columns:1fr;}
+.bb{padding:16px 12px;border-radius:12px;border:2px solid;font-size:14px;font-weight:700;cursor:pointer;text-align:center;line-height:1.3;font-family:inherit;}
+.bb:active{opacity:.8;}
+.bb-gr{background:var(--grb);border-color:var(--gr);color:var(--gr);}
+.bb-am{background:var(--amb);border-color:var(--am);color:var(--am);}
+.bb-bl{background:var(--blb);border-color:var(--bl);color:var(--bl);}
+.bb-mu{background:var(--bg);border-color:var(--bd);color:var(--mu);}
+.bb-rd{background:var(--rdb);border-color:var(--rd);color:var(--rd);}
+
+/* FORMS */
+.flbl{font-size:12px;font-weight:700;color:var(--mu);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px;display:block;}
+.finp{width:100%;padding:12px 14px;border:1.5px solid var(--bd);border-radius:10px;font-size:15px;color:var(--tx);background:var(--wh);outline:none;font-family:inherit;}
+.finp:focus{border-color:var(--or);}
+textarea.finp{resize:vertical;min-height:80px;line-height:1.5;}
+select.finp{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;padding-right:36px;}
+.fg{margin-bottom:14px;}
+.fg.mb0{margin-bottom:0;}
+
+/* INTEREST GRID */
+.igrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px;}
+.ib{padding:14px 10px;border-radius:12px;border:2px solid var(--bd);font-size:14px;font-weight:700;cursor:pointer;text-align:center;background:var(--wh);color:var(--mu);font-family:inherit;}
+.ib:active{opacity:.8;}
+.ib.hot{background:var(--rdb);border-color:var(--rd);color:var(--rd);}
+.ib.warm{background:var(--amb);border-color:var(--am);color:var(--am);}
+.ib.cold{background:var(--blb);border-color:var(--bl);color:var(--bl);}
+.ib.nr{background:var(--bg);border-color:var(--mu);color:var(--mu);}
+
+/* STEPS BAR */
+.sbar{display:flex;align-items:center;padding:12px 16px;background:var(--wh);border-bottom:1px solid var(--bd);gap:4px;}
+.sd{width:8px;height:8px;border-radius:50%;background:var(--bd);flex-shrink:0;transition:background .2s;}
+.sd.done{background:var(--gr);}
+.sd.active{background:var(--or);width:22px;border-radius:4px;}
+.sl{flex:1;height:1px;background:var(--bd);}
+
+/* TAGS */
+.tag{display:inline-block;padding:4px 10px;border-radius:20px;font-size:12px;font-weight:700;margin:2px;}
+.tag-hot{background:var(--rdb);color:var(--rd);}
+.tag-warm{background:var(--amb);color:var(--am);}
+.tag-cold{background:var(--blb);color:var(--bl);}
+.tag-pu{background:var(--pub);color:var(--pu);}
+
+/* ALERTS */
+.alert-am{background:var(--amb);border:2px solid var(--am);border-radius:14px;padding:14px;margin-bottom:12px;}
+.alert-am .albl{color:var(--am);font-weight:800;font-size:13px;text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px;}
+.alert-pu{background:var(--pub);border:2px solid var(--pu);border-radius:14px;padding:14px;margin-bottom:12px;}
+.alert-pu .albl{color:var(--pu);font-weight:800;font-size:13px;margin-bottom:6px;}
+.alert-gr{background:var(--grb);border:2px solid var(--gr);border-radius:14px;padding:16px;margin-bottom:12px;}
+.alert-gr .albl{color:var(--gr);font-weight:800;font-size:15px;margin-bottom:10px;}
+
+/* HANDOFF */
+.hscript{background:var(--wh);border-radius:10px;padding:12px;font-size:14px;color:var(--tx);line-height:1.6;margin-bottom:12px;border-left:3px solid var(--gr);font-style:italic;}
+.wa-btn{display:flex;align-items:center;justify-content:center;gap:10px;background:#25D366;color:var(--wh);padding:14px;border-radius:12px;font-weight:700;font-size:15px;border:none;cursor:pointer;width:100%;font-family:inherit;}
+.wa-btn:active{opacity:.85;}
+
+/* DASHBOARD */
+.dtarget{background:var(--nv);border-radius:14px;padding:20px;margin-bottom:12px;text-align:center;}
+.dnum{font-size:56px;font-weight:800;color:var(--wh);line-height:1;}
+.dnum span{color:var(--or);}
+.dlbl{color:#94a3b8;font-size:13px;margin-top:4px;}
+.dbar-w{background:var(--nv2);border-radius:8px;height:8px;margin-top:14px;overflow:hidden;}
+.dbar{background:var(--or);height:8px;border-radius:8px;transition:width .4s;}
+.sgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px;}
+.sc{background:var(--wh);border-radius:12px;padding:14px;border:1px solid var(--bd);text-align:center;}
+.sn{font-size:28px;font-weight:800;line-height:1;}
+.sl2{font-size:11px;color:var(--mu);margin-top:3px;font-weight:500;}
+.sc.or .sn{color:var(--or);}
+.sc.gr .sn{color:var(--gr);}
+.sc.pu .sn{color:var(--pu);}
+.streak{background:var(--wh);border-radius:12px;padding:14px 16px;border:1px solid var(--bd);display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;}
+.stnum{font-size:22px;font-weight:800;color:var(--or);}
+.stlbl{font-size:11px;color:var(--mu);font-weight:500;}
+
+/* TALLY */
+.tr{display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--bd);}
+.tr:last-child{border-bottom:none;}
+.tl{font-size:14px;font-weight:600;}
+.tc{display:flex;align-items:center;gap:16px;}
+.tb{width:38px;height:38px;border-radius:50%;border:2px solid var(--bd);background:var(--wh);font-size:22px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;font-family:inherit;}
+.tb:active{opacity:.7;}
+.tv{font-size:22px;font-weight:800;min-width:30px;text-align:center;}
+
+/* CALLBACKS / HOTLIST */
+.cb-item{background:var(--wh);border-radius:12px;padding:14px;margin-bottom:10px;border:1px solid var(--bd);display:flex;justify-content:space-between;align-items:flex-start;}
+.cb-info{flex:1;min-width:0;}
+.cb-co{font-weight:700;font-size:15px;}
+.cb-det{font-size:13px;color:var(--mu);margin-top:2px;}
+.cb-time{font-size:12px;font-weight:700;color:var(--or);margin-top:4px;}
+.cb-acts{display:flex;gap:8px;margin-left:10px;flex-shrink:0;}
+.hot-item{background:var(--wh);border-radius:12px;padding:14px;margin-bottom:10px;border:1px solid var(--bd);border-left:4px solid var(--or);}
+
+/* OBJECTIONS */
+.oi{border-bottom:1px solid var(--bd);padding:14px 0;}
+.oi:last-child{border-bottom:none;}
+.oq{font-weight:700;font-size:14px;color:var(--tx);cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:8px;user-select:none;}
+.och{color:var(--mu);font-size:18px;flex-shrink:0;transition:transform .2s;}
+.oq.open .och{transform:rotate(180deg);}
+.oa{display:none;margin-top:10px;}
+.oa.open{display:block;}
+
+/* PREDICTOR */
+.pred{border-radius:12px;padding:14px;margin-bottom:12px;border:2px solid;}
+.pred.high{background:var(--grb);border-color:var(--gr);}
+.pred.mid{background:var(--amb);border-color:var(--am);}
+.pred.low{background:var(--blb);border-color:var(--bl);}
+.pred-lbl{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px;}
+.pred.high .pred-lbl{color:var(--gr);}
+.pred.mid .pred-lbl{color:var(--am);}
+.pred.low .pred-lbl{color:var(--bl);}
+.pred-txt{font-size:14px;font-weight:600;color:var(--tx);}
+
+/* SPLASH */
+#splash{background:var(--nv);justify-content:center;align-items:center;padding:40px 24px;gap:0;}
+.sp-logo{color:var(--or);font-size:34px;font-weight:800;letter-spacing:-1px;margin-bottom:6px;}
+.sp-logo b{color:var(--wh);}
+.sp-sub{color:#94a3b8;font-size:14px;margin-bottom:48px;text-align:center;}
+.sp-lbl{color:#94a3b8;font-size:13px;font-weight:600;letter-spacing:.5px;text-transform:uppercase;margin-bottom:16px;text-align:center;}
+.name-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:100%;max-width:320px;}
+.nb{background:var(--nv2);border:2px solid transparent;border-radius:14px;padding:22px 12px;color:var(--wh);font-size:16px;font-weight:700;cursor:pointer;text-align:center;font-family:inherit;}
+.nb:active{transform:scale(.96);}
+.nb-ic{font-size:30px;margin-bottom:6px;display:block;}
+.nb-sub{font-size:11px;color:#94a3b8;font-weight:400;margin-top:4px;display:block;}
+
+/* SETUP */
+.code-box{background:var(--nv);border-radius:12px;padding:14px;margin-bottom:12px;}
+.code-box pre{color:#94a3b8;font-size:12px;white-space:pre-wrap;word-break:break-word;font-family:'Courier New',monospace;line-height:1.6;}
+.code-lbl{color:var(--or);font-size:12px;font-weight:700;margin-bottom:8px;text-transform:uppercase;letter-spacing:.5px;}
+
+/* MISC */
+.empty{text-align:center;padding:40px 20px;color:var(--mu);}
+.empty-ic{font-size:40px;margin-bottom:10px;}
+.empty-tx{font-size:14px;}
+.notice{background:var(--blb);border-radius:10px;padding:12px 14px;font-size:13px;color:var(--bl);margin-bottom:12px;font-weight:600;}
+.conf-tag{border-radius:8px;padding:8px 12px;font-size:13px;font-weight:700;margin-top:8px;}
+.conf-yes{background:var(--amb);color:var(--am);}
+.conf-no{background:var(--bg);color:var(--mu);border:1px solid var(--bd);}
+</style>
+</head>
+<body>
+
+<!-- SPLASH -->
+<div id="splash" class="screen active">
+  <div class="sp-logo">Checka<b>Truck</b></div>
+  <div class="sp-sub">Call Companion — who's dialling?</div>
+  <div class="sp-lbl">Select your name</div>
+  <div class="name-grid">
+    <button class="nb" onclick="setUser('Daz')"><span class="nb-ic">📞</span>Daz<span class="nb-sub">Opener</span></button>
+    <button class="nb" onclick="setUser('Del')"><span class="nb-ic">📞</span>Del<span class="nb-sub">Opener</span></button>
+    <button class="nb" onclick="setUser('Darren')"><span class="nb-ic">📞</span>Darren<span class="nb-sub">Closer</span></button>
+    <button class="nb" onclick="setUser('Lorell')"><span class="nb-ic">📞</span>Lorell<span class="nb-sub">Opener</span></button>
+  </div>
+</div>
+
+
+<!-- PROSPECTS -->
+<div id="prospects" class="screen">
+  <div class="hdr">
+    <button class="back" onclick="go('dash')">←</button>
+    <div class="logo" style="font-size:15px;">Prospects</div>
+    <div class="badge" id="pr-badge">—</div>
+  </div>
+  <div class="cnt" id="pr-list"></div>
+</div>
+
+<!-- BRIEF -->
+<div id="brief" class="screen">
+  <div class="hdr">
+    <button class="back" onclick="go('prospects')">←</button>
+    <div class="logo" style="font-size:15px;">Pre-Call Brief</div>
+    <div class="badge" id="br-badge">—</div>
+  </div>
+  <div class="cnt" id="brief-cnt"></div>
+</div>
+
+<!-- DASHBOARD -->
+<div id="dash" class="screen">
+  <div class="hdr"><div class="logo">Checka<b>Truck</b></div><div class="badge" id="d-badge">—</div></div>
+  <div class="cnt">
+    <div class="dtarget">
+      <div class="dnum"><span id="d-dials">0</span><span style="color:#94a3b8;font-size:32px">/20</span></div>
+      <div class="dlbl">dials today</div>
+      <div class="dbar-w"><div class="dbar" id="d-bar" style="width:0%"></div></div>
+    </div>
+    <div class="sgrid">
+      <div class="sc or"><div class="sn" id="d-conv">0</div><div class="sl2">Conversations</div></div>
+      <div class="sc gr"><div class="sn" id="d-warm">0</div><div class="sl2">Warm Leads</div></div>
+      <div class="sc pu"><div class="sn" id="d-cb">0</div><div class="sl2">Callbacks</div></div>
+      <div class="sc"><div class="sn" id="d-demos">0</div><div class="sl2">Demos Booked</div></div>
+    </div>
+    <div class="streak">
+      <div><div class="stnum" id="d-streak">0 days</div><div class="stlbl">hitting 20 dials</div></div>
+      <div id="d-fire" style="font-size:24px;">—</div>
+    </div>
+    <button class="btn btn-or" onclick="go('prospects')" style="margin-bottom:10px;">📋 Prospects &amp; Brief</button>
+    <button class="btn btn-or" id="d-start-btn" onclick="handleStart()">📞 Start New Call</button>
+    <button class="btn btn-out" onclick="go('cbs')">📋 Callback Queue (<span id="d-cbc">0</span>)</button>
+    <button class="btn btn-out" onclick="go('hot')">🔥 Hot List (<span id="d-hotc">0</span>)</button>
+    <button class="btn btn-out" style="color:var(--mu);font-size:14px;padding:12px;" onclick="go('setup')">⚙️ Sheets Setup</button>
+  </div>
+  <div class="bnav">
+    <button class="ni on" onclick="go('dash')"><span class="ni-ic">🏠</span>Home</button>
+    <button class="ni" onclick="go('tally')"><span class="ni-ic">📊</span>Tally</button>
+    <button class="ni" onclick="go('objs')"><span class="ni-ic">🛡️</span>Objections</button>
+    <button class="ni" onclick="go('log')"><span class="ni-ic">📋</span>Log</button>
+  </div>
+</div>
+
+<!-- CALL -->
+<div id="call" class="screen">
+  <div class="hdr">
+    <button class="back" id="call-back" onclick="callBack()">←</button>
+    <div class="logo">Checka<b>Truck</b></div>
+    <div class="badge" id="c-badge">—</div>
+  </div>
+  <div class="sbar">
+    <div class="sd active" id="p0"></div><div class="sl"></div>
+    <div class="sd" id="p1"></div><div class="sl"></div>
+    <div class="sd" id="p2"></div><div class="sl"></div>
+    <div class="sd" id="p3"></div><div class="sl"></div>
+    <div class="sd" id="p4"></div><div class="sl"></div>
+    <div class="sd" id="p5"></div>
+  </div>
+  <div class="cnt" id="call-cnt"></div>
+</div>
+
+<!-- LOG -->
+<div id="log" class="screen">
+  <div class="hdr">
+    <button class="back" onclick="go('dash')">←</button>
+    <div class="logo" style="font-size:15px;">Call Log</div>
+    <div class="badge" id="l-badge">—</div>
+  </div>
+  <div class="cnt">
+    <div id="l-pred"></div>
+    <div class="card">
+      <div class="ct">Company & Contact</div>
+      <div class="fg"><label class="flbl">Company Name *</label><input class="finp" id="l-co" type="text" placeholder="e.g. Smith Haulage Ltd"></div>
+      <div class="fg"><label class="flbl">Contact Name</label><input class="finp" id="l-ct" type="text" placeholder="e.g. Mark"></div>
+      <div class="fg"><label class="flbl">Job Title</label><input class="finp" id="l-jt" type="text" placeholder="e.g. Transport Manager"></div>
+      <div class="fg"><label class="flbl">Phone</label><input class="finp" id="l-ph" type="tel" placeholder="01603..."></div>
+      <div class="fg mb0"><label class="flbl">Email</label><input class="finp" id="l-em" type="email" placeholder="optional"></div>
+    </div>
+    <div class="card">
+      <div class="ct">Call Details</div>
+      <div class="fg"><label class="flbl">Decision Maker Reached?</label>
+        <select class="finp" id="l-dm">
+          <option value="">Select...</option>
+          <option>Yes</option><option>No — gatekeeper</option><option>No — voicemail</option><option>No — no answer</option>
+        </select>
+      </div>
+      <div class="fg"><label class="flbl">Fleet Size</label>
+        <select class="finp" id="l-fl" onchange="checkSig()">
+          <option value="">Unknown</option><option value="1">1</option><option value="2-4">2–4</option>
+          <option value="5-9">5–9</option><option value="10-19">10–19</option><option value="20+">20+</option>
+        </select>
+      </div>
+      <div class="fg"><label class="flbl">Check Process</label>
+        <select class="finp" id="l-pr">
+          <option value="">Unknown</option><option>Paper defect book</option><option>Nothing formal</option>
+          <option>Spreadsheet</option><option>Existing digital system</option>
+        </select>
+      </div>
+      <div class="fg"><label class="flbl">Operator Type</label>
+        <select class="finp" id="l-ty" onchange="checkSig()">
+          <option value="">Unknown</option><option value="waste">Waste / tipper / grab</option>
+          <option value="general">General haulage</option><option value="fridge">Refrigerated</option>
+          <option value="flatbed">Flatbed / heavy haulage</option><option value="pallet">Pallet network</option>
+          <option value="multi">Multi-drop delivery</option>
+        </select>
+      </div>
+      <div class="fg mb0"><label class="flbl">Interest Level *</label>
+        <div class="igrid">
+          <button class="ib" id="ib-hot" onclick="setInt('hot')">🔥 Hot</button>
+          <button class="ib" id="ib-warm" onclick="setInt('warm')">✅ Warm</button>
+          <button class="ib" id="ib-cold" onclick="setInt('cold')">❄️ Cold</button>
+          <button class="ib" id="ib-nr" onclick="setInt('not_relevant')">✗ Not Relevant</button>
+        </div>
+      </div>
+    </div>
+    <div id="l-sig" style="display:none;" class="alert-pu">
+      <div class="albl">⚡ Manage Pipeline Signal</div>
+      <ul class="bul lt" id="l-sig-list"></ul>
+    </div>
+    <div class="card">
+      <div class="ct">Follow Up</div>
+      <div class="fg"><label class="flbl">Next Step</label>
+        <select class="finp" id="l-ns">
+          <option value="">Select...</option>
+          <option>Trial agreed — link sent</option>
+          <option>Demo booked — form requested</option>
+          <option>Demo booked — form not yet received</option>
+          <option>Send info email</option>
+          <option>Callback booked</option>
+          <option>Not interested</option>
+          <option>Dead — wrong number</option>
+          <option>Dead — no vehicles</option>
+        </select>
+      </div>
+      <div class="fg"><label class="flbl">Callback Time</label><input class="finp" id="l-cbt" type="datetime-local"></div>
+      <div class="fg mb0"><label class="flbl">Notes</label><textarea class="finp" id="l-nt" placeholder="What did they say?"></textarea></div>
+    </div>
+    <button class="btn btn-or" onclick="submitLog()">✓ Save Call Log</button>
+    <button class="btn btn-out" onclick="showEmailPanel()" style="margin-top:0;">📧 Generate Follow-up Email</button>
+    <div id="email-panel" style="display:none;margin-bottom:12px;">
+      <div class="card">
+        <div class="ct" id="email-tone" style="color:var(--gr);">Follow-up Email</div>
+        <textarea class="finp" id="email-body" rows="12" style="font-size:13px;line-height:1.6;"></textarea>
+        <button class="btn btn-nv" onclick="copyEmail()" style="margin-top:10px;margin-bottom:0;">📋 Copy Email</button>
+      </div>
+    </div>
+    <div id="l-status" style="text-align:center;font-size:14px;padding-bottom:8px;"></div>
+  </div>
+  <div class="bnav">
+    <button class="ni" onclick="go('dash')"><span class="ni-ic">🏠</span>Home</button>
+    <button class="ni" onclick="go('tally')"><span class="ni-ic">📊</span>Tally</button>
+    <button class="ni" onclick="go('objs')"><span class="ni-ic">🛡️</span>Objections</button>
+    <button class="ni on"><span class="ni-ic">📋</span>Log</button>
+  </div>
+</div>
+
+<!-- CALLBACKS -->
+<div id="cbs" class="screen">
+  <div class="hdr"><button class="back" onclick="go('dash')">←</button><div class="logo" style="font-size:15px;">Callback Queue</div><div class="badge" id="cb-badge">—</div></div>
+  <div class="cnt"><div id="cbs-list"></div></div>
+</div>
+
+<!-- HOT LIST -->
+<div id="hot" class="screen">
+  <div class="hdr"><button class="back" onclick="go('dash')">←</button><div class="logo" style="font-size:15px;">Hot List</div><div class="badge" id="ht-badge">—</div></div>
+  <div class="cnt"><div id="hot-list"></div></div>
+</div>
+
+<!-- TALLY -->
+<div id="tally" class="screen">
+  <div class="hdr"><button class="back" onclick="go('dash')">←</button><div class="logo" style="font-size:15px;">Daily Tally</div><div class="badge" id="t-badge">—</div></div>
+  <div class="cnt">
+    <div class="card">
+      <div class="ct">Today's Numbers</div>
+      <div class="tr"><div class="tl">📞 Dials</div><div class="tc"><button class="tb" onclick="adj('dials',-1)">−</button><div class="tv" id="tt-dials">0</div><button class="tb" style="border-color:var(--or);color:var(--or);" onclick="adj('dials',1)">+</button></div></div>
+      <div class="tr"><div class="tl">💬 Conversations</div><div class="tc"><button class="tb" onclick="adj('conv',-1)">−</button><div class="tv" id="tt-conv">0</div><button class="tb" style="border-color:var(--or);color:var(--or);" onclick="adj('conv',1)">+</button></div></div>
+      <div class="tr"><div class="tl">✅ Warm Leads</div><div class="tc"><button class="tb" onclick="adj('warm',-1)">−</button><div class="tv" id="tt-warm">0</div><button class="tb" style="border-color:var(--gr);color:var(--gr);" onclick="adj('warm',1)">+</button></div></div>
+      <div class="tr"><div class="tl">🔄 Callbacks</div><div class="tc"><button class="tb" onclick="adj('cbs',-1)">−</button><div class="tv" id="tt-cbs">0</div><button class="tb" style="border-color:var(--or);color:var(--or);" onclick="adj('cbs',1)">+</button></div></div>
+      <div class="tr"><div class="tl">🎯 Demos Booked</div><div class="tc"><button class="tb" onclick="adj('demos',-1)">−</button><div class="tv" id="tt-demos">0</div><button class="tb" style="border-color:var(--pu);color:var(--pu);" onclick="adj('demos',1)">+</button></div></div>
+    </div>
+    <button class="btn btn-nv" onclick="pushTally()">📤 Push Tally to Sheets</button>
+    <button class="btn btn-out" style="color:var(--rd);border-color:var(--rd);" onclick="resetTally()">↺ Reset Today</button>
+  </div>
+  <div class="bnav">
+    <button class="ni" onclick="go('dash')"><span class="ni-ic">🏠</span>Home</button>
+    <button class="ni on"><span class="ni-ic">📊</span>Tally</button>
+    <button class="ni" onclick="go('objs')"><span class="ni-ic">🛡️</span>Objections</button>
+    <button class="ni" onclick="go('log')"><span class="ni-ic">📋</span>Log</button>
+  </div>
+</div>
+
+<!-- OBJECTIONS -->
+<div id="objs" class="screen">
+  <div class="hdr"><button class="back" onclick="go('dash')">←</button><div class="logo" style="font-size:15px;">Objection Handles</div></div>
+  <div class="cnt">
+    <div class="notice">Tap to expand — scan the bullets, respond, move on</div>
+    <div class="card">
+      <div class="oi"><div class="oq" onclick="tog(this)">"We already use another app"<span class="och">▾</span></div><div class="oa"><ul class="bul lt"><li>Switch sounds painful — we get that</li><li>Our price is almost certainly lower than what you're paying</li><li>Most apps lock you into a standard template — we customise to your fleet</li><li>Changes done same day, not logged in a ticket queue</li><li>70p/vehicle/week — just try the demo, no commitment</li></ul></div></div>
+      <div class="oi"><div class="oq" onclick="tog(this)">"It's too expensive"<span class="och">▾</span></div><div class="oa"><ul class="bul lt"><li>70p a week — one breakdown costs more than a full year's subscription</li><li>No setup fees, no contract, no minimum fleet size</li><li>7-day free trial, no card details required — try it first</li><li>Only paying for what you actually use</li></ul></div></div>
+      <div class="oi"><div class="oq" onclick="tog(this)">"No time to learn a new system"<span class="och">▾</span></div><div class="oa"><ul class="bul lt"><li>Drivers open the app and follow the checklist — that's it</li><li>Same checks they already do, just on a phone not paper</li><li>We handle all the setup and customisation on our end</li><li>No training sessions, no IT setup needed</li></ul></div></div>
+      <div class="oi"><div class="oq" onclick="tog(this)">"Our drivers won't use it"<span class="och">▾</span></div><div class="oa"><ul class="bul lt"><li>Every operator says that — most drivers actually prefer it</li><li>No paper to carry, no handwriting, faster than a paper book</li><li>Can't skip steps — you're always covered</li><li>You control the checklist — built around how your team works</li></ul></div></div>
+      <div class="oi"><div class="oq" onclick="tog(this)">"Need to think about it"<span class="och">▾</span></div><div class="oa"><ul class="bul lt"><li>Totally fine — 2 minutes to sign up, try the demo yourself</li><li>No commitment, no card for the trial</li><li>app.checkatruck.co.uk — you'll know straight away</li><li>"What's the best email? I'll send the link directly"</li></ul></div></div>
+      <div class="oi"><div class="oq" onclick="tog(this)">"Happy with how we do it now"<span class="och">▾</span></div><div class="oa"><ul class="bul lt"><li>Fair enough — one thing worth considering</li><li>When DVSA asks to see records, how quickly can you pull them?</li><li>If a paper form goes missing, what's the backup?</li><li>Digital makes both instant — no pressure, just worth knowing</li></ul></div></div>
+      <div class="oi"><div class="oq" onclick="tog(this)">"Forms / decisions go through the office"<span class="och">▾</span></div><div class="oa"><ul class="bul lt"><li>No problem — who would be the right person?</li><li>Get their name and direct number if possible</li><li>"Could I send some info over for them?"</li><li>Get best email — send link with a short note</li><li>Log as callback with decision maker's name noted</li></ul></div></div>
+      <div class="oi"><div class="oq" onclick="tog(this)">"We're locked into a contract"<span class="och">▾</span></div><div class="oa"><ul class="bul lt"><li>When does it run out?</li><li>Worth knowing what's out there before it renews</li><li>No contract with us — month to month, cancel any time</li><li>Log as future callback at their contract end date</li></ul></div></div>
+      <div class="oi" style="border-bottom:none;"><div class="oq" onclick="tog(this)">"How do I know DVSA will accept it?"<span class="och">▾</span></div><div class="oa"><ul class="bul lt"><li>Timestamped, GPS-verified, signed, stored automatically</li><li>Full audit trail — pull any vehicle's history in seconds</li><li>DVSA requires a defect record — this is it, digitally</li><li>Run the demo and you'll see exactly what it looks like</li></ul></div></div>
+    </div>
+  </div>
+  <div class="bnav">
+    <button class="ni" onclick="go('dash')"><span class="ni-ic">🏠</span>Home</button>
+    <button class="ni" onclick="go('tally')"><span class="ni-ic">📊</span>Tally</button>
+    <button class="ni on"><span class="ni-ic">🛡️</span>Objections</button>
+    <button class="ni" onclick="go('log')"><span class="ni-ic">📋</span>Log</button>
+  </div>
+</div>
+
+<!-- SETUP -->
+<div id="setup" class="screen">
+  <div class="hdr"><button class="back" onclick="go('dash')">←</button><div class="logo" style="font-size:15px;">Sheets Setup</div></div>
+  <div class="cnt">
+    <div class="card">
+      <div class="ct">For Lorell — one-time setup</div>
+      <p style="font-size:14px;color:var(--mu);margin-bottom:14px;line-height:1.6;">Paste this into the CheckaTruck Google Sheet to enable automatic logging.</p>
+      <ul class="bul lt mb0">
+        <li>Open the CheckaTruck Google Sheet</li>
+        <li>Extensions → Apps Script</li>
+        <li>Delete existing code, paste what's below</li>
+        <li>Save → Deploy → New Deployment</li>
+        <li>Type: Web App — Access: Anyone</li>
+        <li>Copy the web app URL, paste it in the field below</li>
+      </ul>
+    </div>
+    <div class="code-box">
+      <div class="code-lbl">Apps Script — copy all of this</div>
+      <pre id="script-code">function doPost(e) {
+  try {
+    var d = JSON.parse(e.postData.contents);
+    var ss = SpreadsheetApp.openById(
+      '1Hrt-ys_ip3dyu2IH9Q2RGjfO6jR4Mqg0PW3i5IKZxm8'
+    );
+    var sheet = ss.getSheetByName(d.tab || 'Lead Tracker');
+    if (d.tab === 'Lead Tracker') {
+      sheet.appendRow([d.company||'', d.contactName||'',
+        d.phone||'', d.source||'Cold Call', d.status||'',
+        d.fleetSize||'', d.dateAdded||today(), d.lastContact||today(),
+        d.nextAction||'', d.owner||'', d.notes||'', d.outcome||'']);
+    } else if (d.tab === 'Daily Call Log') {
+      sheet.appendRow([d.date||today(), d.owner||'',
+        d.dials||0, d.conv||0, d.warm||0, d.cbs||0, d.demos||0]);
+    }
+    return ok();
+  } catch(e) { return ok(); }
+}
+function today() { return new Date().toLocaleDateString('en-GB'); }
+function ok() {
+  return ContentService.createTextOutput(
+    JSON.stringify({status:'ok'})
+  ).setMimeType(ContentService.MimeType.JSON);
+}</pre>
+    </div>
+    <button class="btn btn-nv" onclick="copyCode()">📋 Copy Apps Script Code</button>
+    <div class="card">
+      <div class="ct">Webhook URL</div>
+      <input class="finp" id="wh-url" type="url" placeholder="https://script.google.com/macros/s/..." oninput="saveWH()">
+    </div>
+    <div id="wh-status" style="text-align:center;font-size:13px;color:var(--gr);margin-top:-6px;margin-bottom:12px;"></div>
+    <button class="btn btn-gr" onclick="testWH()">🧪 Test Connection</button>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════════
+var A = {
+  user: '',
+  tally: {dials:0, conv:0, warm:0, cbs:0, demos:0},
+  streak: 0,
+  callbacks: [],
+  hotlist: [],
+  wh: '',
+  logInt: '',
+  cd: {}   // call data
+};
+var PROSPECTS = [
+  {id:1,pri:"callback",co:"N&S Plant Hire",ph:"01502710731",web:"https://www.norfolkandsuffolkplant.co.uk",sector:"Grab & Tipper",tags:["DEFRA Oct 2026"],
+    who:"Grab hire, muck away, aggregates. Norfolk and Suffolk. 2 vehicles confirmed.",
+    why:"Jade is the contact — she was out yesterday. Info email sent to nsp@npplg.co.uk.",
+    hook:"Are your drivers carrying out daily vehicle checks on paper or digitally at the moment?",
+    notes:"Ask for Jade."},
+  {id:2,pri:"callback",co:"AKS Skip Hire",ph:"01603789555",web:"https://aksskiphire.co.uk",sector:"Skip Hire",tags:["DEFRA Oct 2026"],
+    who:"Family run skip hire. Own HGV drivers across Norfolk. 600+ skips.",
+    why:"Called twice — right person not in. Get contact name on this call.",
+    hook:"Are your drivers carrying out daily vehicle checks on paper or digitally at the moment?",
+    notes:"Get the name this time."},
+  {id:3,pri:"callback",co:"Martyn J Green",ph:"01603670471",web:"https://grablorryanddiggerhirenorfolk.co.uk",sector:"Grab & Tipper",tags:["DEFRA Oct 2026"],
+    who:"Owner run grab lorry and digger hire. Waste carrier. Lenwade Norwich.",
+    why:"Put phone down yesterday — likely driving. Landline forwards to mobile.",
+    hook:"Are your drivers carrying out daily vehicle checks on paper or digitally at the moment?",
+    notes:"Try early morning before he leaves the yard."},
+  {id:4,pri:"callback",co:"PSH Environmental",ph:"01603721533",web:"https://parkersskips.com",sector:"Waste",tags:["Paper weekly upload","DEFRA Oct 2026"],
+    who:"Family owned waste carrier. Own HGV fleet. 1000+ skips across Norfolk.",
+    why:"Paper checks, weekly upload only. DVSA gap Mon-Fri. DEFRA Oct 2026.",
+    hook:"DVSA can request records any day — not just after your weekly upload.",
+    notes:"Boss loves paper. Get contact name and email."},
+  {id:5,pri:"callback",co:"Norman Wenn Skip Hire",ph:"01603881292",web:"https://www.normanwenn-skiphire.co.uk",sector:"Skip Hire",tags:[],
+    who:"30+ years local Norfolk skip hire. Own drivers and vehicles.",
+    why:"Spoke to lady last call — Sharleene. Need her direct email.",
+    hook:"Ask for Sharleene directly.",
+    notes:"Get Sharleene direct email."},
+  {id:6,pri:"fresh",co:"Richardson Grab Hire",ph:"01394386860",web:"https://www.richardsongrabhire.co.uk",email:"info@richardsongrabhire.co.uk",sector:"Grab & Tipper",tags:["DEFRA Oct 2026"],
+    who:"Family run grab hire since 2005. Own fleet of 32 tonne 8-wheel grab lorries. Norfolk and Suffolk.",
+    why:"Own fleet, waste carrier, grab and tipper — DVSA and DEFRA both apply.",
+    hook:"Are your drivers carrying out daily vehicle checks on paper or digitally at the moment?",
+    notes:""},
+  {id:7,pri:"fresh",co:"JT Few Plant Hire",ph:"01473831872",web:"https://jtfew.co.uk",email:"orders@jtfewplanthireltd.co.uk",sector:"Grab & Tipper",tags:["DEFRA Oct 2026"],
+    who:"Family run since 1987. 20+ tippers from 7.5 to 44 tonnes. Suffolk and Norfolk.",
+    why:"Own tipper fleet. Waste carrier — DEFRA Oct 2026 and DVSA both apply.",
+    hook:"Are your drivers carrying out daily vehicle checks on paper or digitally at the moment?",
+    notes:""},
+  {id:8,pri:"fresh",co:"FreightForce Distribution",ph:"01603630011",web:"https://freightforce.co.uk",sector:"Haulage",tags:["Manage Pipeline"],
+    who:"100+ vehicles. Two sites Norwich and Great Yarmouth. 3PL.",
+    why:"Redirected and cut off yesterday. Try compliance team angle today.",
+    hook:"Could I speak to your transport compliance team please?",
+    notes:"Different approach — ask for compliance team not general transport."},
+  {id:9,pri:"fresh",co:"Roger Warnes Transport",ph:"01328701317",web:"https://www.rwtuk.com",email:"enquiries@rwtuk.com",sector:"Haulage",tags:["Manage Pipeline"],
+    who:"100 vehicle bulk haulage. Family run. Kings Lynn. Sugar beet and aggregates.",
+    why:"Info email sent to enquiries@rwtuk.com yesterday. Follow up call.",
+    hook:"I emailed yesterday about your daily vehicle check process — just wanted to make sure it landed with the right person.",
+    notes:"Reference the email."},
+  {id:10,pri:"fresh",co:"Mike Newman Haulage",ph:"07771713402",web:"https://www.mnhaulage.co.uk",sector:"Haulage",tags:[],
+    who:"Heavy and specialist haulage. Recovery. Central Norfolk. Owner run.",
+    why:"Owner run specialist HGV operator. DVSA compliance required.",
+    hook:"Are your drivers carrying out daily vehicle checks on paper or digitally at the moment?",
+    notes:""},
+  {id:11,pri:"fresh",co:"Finnegan Haulage",ph:"01603327276",web:"",sector:"Haulage",tags:[],
+    who:"General haulage and courier. Own fleet. Norwich.",
+    why:"Own HGV fleet — DVSA compliance on every vehicle.",
+    hook:"Are your drivers carrying out daily vehicle checks on paper or digitally at the moment?",
+    notes:""},
+  {id:12,pri:"fresh",co:"Carter Haulage & Storage",ph:"01366347626",web:"",sector:"Haulage",tags:[],
+    who:"Road haulage and storage. Kings Lynn.",
+    why:"HGV operator — DVSA compliance required.",
+    hook:"Are your drivers carrying out daily vehicle checks on paper or digitally at the moment?",
+    notes:""},
+  {id:13,pri:"fresh",co:"M.R. Warwick Road Haulage",ph:"01553760382",web:"",sector:"Haulage",tags:[],
+    who:"Small independent road haulage. Kings Lynn.",
+    why:"HGV operator — DVSA compliance required.",
+    hook:"Are your drivers carrying out daily vehicle checks on paper or digitally at the moment?",
+    notes:""},
+  {id:14,pri:"fresh",co:"CDL Transport",ph:"07799885073",web:"",sector:"Haulage",tags:[],
+    who:"Road haulage. Great Yarmouth. Independent.",
+    why:"HGV operator — DVSA compliance required.",
+    hook:"Are your drivers carrying out daily vehicle checks on paper or digitally at the moment?",
+    notes:""},
+  {id:15,pri:"fresh",co:"NR Haulage Services",ph:"07799454638",web:"",sector:"Haulage",tags:[],
+    who:"Independent haulage. Norfolk. Owner likely on tools.",
+    why:"Owner operator — one decision maker. DVSA compliance.",
+    hook:"Are your drivers carrying out daily vehicle checks on paper or digitally at the moment?",
+    notes:""},
+  {id:16,pri:"confirmed",co:"Jack Richards & Son",ph:"01603679879",web:"https://jackrichards.co.uk",sector:"Haulage",tags:["Next week"],
+    who:"General haulage. Norwich depot. Building digital in house.",
+    why:"Glen is the right person. Two competitors called same day. In house build may have gaps.",
+    hook:"Could I speak to Glen please? How is the digital transition going?",
+    notes:"Do not pitch. Ask about the in house build. Let him talk."},
+  {id:17,pri:"confirmed",co:"Matthews International Transport",ph:"01493419419",web:"https://matthewstransport.co.uk",sector:"Haulage",tags:["Next week"],
+    who:"130 drivers. Great Yarmouth. Specialist transport.",
+    why:"Roshan handles compliance and daily checks. Away this week.",
+    hook:"Could I speak to Roshan please?",
+    notes:"Ask for Roshan directly. Do not re-qualify."},
+  {id:18,pri:"confirmed",co:"Bartrums Group",ph:"01379870693",web:"https://bartrums.com",email:"traffic@bartrums.com",sector:"Haulage",tags:["30 June","Manage Pipeline"],
+    who:"150+ vehicles. 25 bulk tippers. Eye Suffolk. Family run 90+ years.",
+    why:"Biggest Manage pipeline on the list. Right person back 30th June.",
+    hook:"I called last week — I was told to try again today. Is [name] available?",
+    notes:"Same contact when you call back 30th June."},
+];
+
+var BRIEF_PROSPECT = null;
+
+function renderProspects() {
+  var el = document.getElementById('pr-list');
+  if (!el) return;
+  var groups = [
+    {key:'callback', label:'🔁 Callbacks First', col:'#f97316'},
+    {key:'fresh',    label:'📋 Fresh Calls',     col:'#2563eb'},
+    {key:'confirmed',label:'📅 Confirmed Callbacks', col:'#7c3aed'},
+  ];
+  var tagCol = {'DEFRA Oct 2026':'#dc2626','Manage Pipeline':'#7c3aed','Next week':'#2563eb','30 June':'#2563eb','Paper weekly upload':'#d97706'};
+  var html = '';
+  groups.forEach(function(g) {
+    var items = PROSPECTS.filter(function(p){ return p.pri === g.key; });
+    if (!items.length) return;
+    html += '<div style="font-size:11px;font-weight:700;color:'+g.col+';text-transform:uppercase;letter-spacing:1px;margin:16px 0 10px;padding-bottom:8px;border-bottom:1px solid var(--bd);">'+g.label+'</div>';
+    items.forEach(function(p) {
+      var tags = p.tags.map(function(t){ return '<span style="font-size:11px;font-weight:700;padding:2px 8px;border-radius:5px;background:'+(tagCol[t]||'#64748b')+'22;color:'+(tagCol[t]||'#64748b')+';margin-right:4px;">'+t+'</span>'; }).join('');
+      html += '<div class="card" style="margin-bottom:10px;">';
+      html += '<div style="font-size:17px;font-weight:800;color:var(--nv);margin-bottom:2px;">'+p.co+'</div>';
+      html += '<div style="font-size:13px;color:var(--mu);margin-bottom:8px;">'+p.sector+(p.ph?' &middot; '+p.ph:'')+'</div>';
+      if (tags) html += '<div style="margin-bottom:8px;">'+tags+'</div>';
+      html += '<div style="font-size:13px;color:var(--tx);line-height:1.5;margin-bottom:'+(p.notes?'4px':'10px')+';">'+p.why+'</div>';
+      if (p.notes) html += '<div style="font-size:13px;color:var(--am);font-style:italic;margin-bottom:10px;">'+p.notes+'</div>';
+      html += '<div style="display:flex;gap:8px;flex-wrap:wrap;">';
+      html += '<button class="btn-sm" style="background:var(--grb);color:var(--gr);border-color:var(--gr);" onclick="loadBrief('+p.id+')">📋 Brief &amp; Dial</button>';
+      if (p.web) html += '<a href="'+p.web+'" target="_blank" class="btn-sm" style="text-decoration:none;">🌐 Site</a>';
+      if (p.email) html += '<a href="mailto:'+p.email+'" class="btn-sm" style="text-decoration:none;">✉️ Email</a>';
+      html += '</div></div>';
+    });
+  });
+  el.innerHTML = html;
+  document.getElementById('pr-badge').textContent = PROSPECTS.length;
+}
+
+function loadBrief(id) {
+  BRIEF_PROSPECT = PROSPECTS.filter(function(p){ return p.id===id; })[0];
+  if (!BRIEF_PROSPECT) return;
+  var p = BRIEF_PROSPECT;
+  var el = document.getElementById('brief-cnt');
+  var tagCol = {'DEFRA Oct 2026':'#dc2626','Manage Pipeline':'#7c3aed','Next week':'#2563eb','30 June':'#2563eb','Paper weekly upload':'#d97706'};
+  var tags = p.tags.map(function(t){ return '<span style="font-size:11px;font-weight:700;padding:3px 10px;border-radius:5px;background:'+(tagCol[t]||'#64748b')+'22;color:'+(tagCol[t]||'#64748b')+';margin-right:4px;">'+t+'</span>'; }).join('');
+  el.innerHTML =
+    '<div style="background:var(--nv);border-radius:14px;padding:18px;margin-bottom:12px;">' +
+    '<div style="font-size:19px;font-weight:800;color:var(--or);margin-bottom:2px;">'+p.co+'</div>' +
+    '<div style="font-size:13px;color:#94a3b8;margin-bottom:'+(tags?'10px':'0')+';">'+p.sector+(p.ph?' &middot; '+p.ph:'')+'</div>' +
+    (tags?'<div>'+tags+'</div>':'') +
+    '</div>' +
+    brief_row('1. WHO THEY ARE','#64748b',p.who) +
+    brief_row('2. WHY WE ARE CALLING','#f97316',p.why) +
+    brief_row('3. THE OPENER','#16a34a','"Could I speak to whoever looks after vehicle compliance, daily vehicle checks or transport operations please?"') +
+    brief_row('4. HOOK IF YOU GET THROUGH','#d97706',p.hook) +
+    '<div class="card"><div style="font-size:11px;font-weight:700;color:#2563eb;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:12px;">5. CAPTURE THESE 7 FIELDS</div>' +
+    captureFields().join('') + '</div>' +
+    '<button class="btn btn-or" onclick="startFromBrief()">📞 Start Call →</button>';
+  document.getElementById('br-badge').textContent = p.co;
+  go('brief');
+}
+
+function captureFields() {
+  var fields = ['Contact name','Job title','Paper or digital?','Current system','Fleet size','Main pain point','Next step'];
+  return fields.map(function(f, i) {
+    var bd = i < 6 ? '1px solid var(--bd)' : 'none';
+    return '<div style="display:flex;gap:10px;align-items:center;padding:7px 0;border-bottom:' + bd + ';">' +
+      '<div style="width:20px;height:20px;border-radius:5px;background:#dbeafe;color:#2563eb;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0;">' + (i+1) + '</div>' +
+      '<span style="font-size:15px;color:var(--tx);">' + f + '</span></div>';
+  });
+}
+
+function brief_row(lbl, col, txt) {
+  return '<div class="card" style="border-left:3px solid '+col+';margin-bottom:10px;">'+
+    '<div style="font-size:11px;font-weight:700;color:'+col+';text-transform:uppercase;letter-spacing:0.5px;margin-bottom:6px;">'+lbl+'</div>'+
+    '<div style="font-size:14px;color:var(--tx);line-height:1.6;">'+txt+'</div></div>';
+}
+
+function startFromBrief() {
+  if (BRIEF_PROSPECT) {
+    A.cd = { co: BRIEF_PROSPECT.co, ph: BRIEF_PROSPECT.ph };
+  }
+  newCall();
+}
+
+var STEP = 0;
+var IN_CALL = false;
+
+// ═══════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════
+window.onload = function() {
+  try {
+    var s = JSON.parse(localStorage.getItem('ct4') || '{}');
+    if (s.tally)     A.tally     = s.tally;
+    if (s.streak)    A.streak    = s.streak;
+    if (s.callbacks) A.callbacks = s.callbacks;
+  if (!A.wh) A.wh = 'https://script.google.com/macros/s/AKfycbyah5T5HP-zJE3jogX53HEso5MirwzIFyPY9xtJHEutkN78XRTjRTK9mqNKxPevOlbI/exec';
+    if (s.hotlist)   A.hotlist   = s.hotlist;
+    if (s.wh)        A.wh        = s.wh;
+  } catch(e) {}
+};
+
+function save() {
+  localStorage.setItem('ct4', JSON.stringify({
+    tally:A.tally, streak:A.streak,
+    callbacks:A.callbacks, hotlist:A.hotlist, wh:A.wh
+  }));
+}
+
+// ═══════════════════════════════════════════
+// NAVIGATION
+// ═══════════════════════════════════════════
+function go(id) {
+  document.querySelectorAll('.screen').forEach(function(s){ s.classList.remove('active'); });
+  var sc = document.getElementById(id); if(sc) sc.classList.add('active');
+  badges();
+  if (id === 'dash')  refreshDash();
+  if (id === 'cbs')   renderCBs();
+  if (id === 'hot')   renderHot();
+  if (id === 'tally') renderTally();
+  if (id === 'log')       initLog();
+  if (id === 'prospects') renderProspects();
+  if (id === 'setup') { var w = document.getElementById('wh-url'); if(w) w.value = A.wh||''; }
+}
+
+function badges() {
+  var b = A.user ? A.user.toUpperCase() : '—';
+  ['d-badge','c-badge','l-badge','cb-badge','ht-badge','t-badge'].forEach(function(id){
+    var el = document.getElementById(id); if(el) el.textContent = b;
+  });
+}
+
+function setUser(name) { A.user = name; go('dash'); }
+
+// ═══════════════════════════════════════════
+// DASHBOARD
+// ═══════════════════════════════════════════
+function refreshDash() {
+  badges();
+  var d = A.tally.dials;
+  document.getElementById('d-dials').textContent = d;
+  document.getElementById('d-bar').style.width = Math.min(100,(d/20)*100)+'%';
+  document.getElementById('d-conv').textContent  = A.tally.conv;
+  document.getElementById('d-warm').textContent  = A.tally.warm;
+  document.getElementById('d-cb').textContent    = A.tally.cbs;
+  document.getElementById('d-demos').textContent = A.tally.demos;
+  document.getElementById('d-cbc').textContent   = A.callbacks.length;
+  document.getElementById('d-hotc').textContent  = A.hotlist.length;
+  var st = A.streak;
+  document.getElementById('d-streak').textContent = st+(st===1?' day':' days');
+  document.getElementById('d-fire').textContent   = st>=10?'🔥🔥🔥':st>=5?'🔥🔥':st>=1?'🔥':'—';
+  var btn = document.getElementById('d-start-btn');
+  if (btn) {
+    if (IN_CALL && STEP > 0) {
+      btn.textContent = '📞 Resume Call (step '+(STEP+1)+' of 6)';
+      btn.style.background = 'var(--gr)';
+    } else {
+      btn.textContent = '📞 Start New Call';
+      btn.style.background = 'var(--or)';
+    }
+  }
+}
+
+function handleStart() {
+  if (IN_CALL && STEP > 0) {
+    go('call');
+    renderStep();
+  } else {
+    newCall();
+  }
+}
+
+// ═══════════════════════════════════════════
+// TALLY
+// ═══════════════════════════════════════════
+function adj(key, val) {
+  A.tally[key] = Math.max(0, (A.tally[key]||0) + val);
+  if (key === 'dials' && A.tally.dials === 20) {
+    A.streak++;
+    save();
+    toast('🎯 20 dials — streak: '+A.streak+' day'+(A.streak===1?'':'s')+'!');
+  }
+  save();
+  refreshDash();
+  renderTally();
+}
+
+function renderTally() {
+  ['dials','conv','warm','cbs','demos'].forEach(function(k){
+    var el = document.getElementById('tt-'+k); if(el) el.textContent = A.tally[k]||0;
+  });
+}
+
+function resetTally() {
+  A.tally = {dials:0,conv:0,warm:0,cbs:0,demos:0};
+  save(); renderTally(); refreshDash();
+  toast('Tally reset');
+}
+
+// ═══════════════════════════════════════════
+// CALL FLOW
+// ═══════════════════════════════════════════
+function newCall() {
+  STEP = 0;
+  IN_CALL = true;
+  A.cd = {co:'',ct:'',ph:'',em:'',fleet:'',waste:false,digital:false,interest:'',notes:''};
+  go('call');
+  renderStep();
+}
+
+function renderStep() {
+  dots();
+  var el = document.getElementById('call-cnt');
+  el.innerHTML = STEPS[STEP]();
+  el.scrollTop = 0;
+}
+
+function dots() {
+  for(var i=0;i<6;i++){
+    var d=document.getElementById('p'+i);
+    if(!d)continue;
+    d.className='sd';
+    if(i<STEP) d.classList.add('done');
+    else if(i===STEP) d.classList.add('active');
+  }
+}
+
+function callBack() {
+  if (STEP <= 0) {
+    IN_CALL = false;
+    go('dash');
+  } else {
+    STEP--;
+    renderStep();
+  }
+}
+
+function nextStep() {
+  STEP++;
+  if (STEP === 1) countDial();
+  if (STEP === 2) countConv();
+  renderStep();
+}
+function jumpStep(n) { STEP = n; renderStep(); }
+
+function setCD(k,v) { A.cd[k] = v; }
+
+// Fleet selection
+var fleetPairs = [['f1','1'],['f24','2-4'],['f59','5-9'],['f1019','10-19'],['f20','20+'],['fq','?']];
+function pickFleet(btnId, val) {
+  A.cd.fleet = val;
+  fleetPairs.forEach(function(p){
+    var b = document.getElementById(p[0]);
+    if(b) b.className = 'btn-sm' + (p[0]===btnId?' on':'');
+  });
+}
+
+// Waste toggle — no re-render
+function setWaste(val) {
+  A.cd.waste = val;
+  var el = document.getElementById('waste-conf');
+  if (!el) return;
+  if (val) {
+    el.className = 'conf-tag conf-yes';
+    el.textContent = '✓ Waste/tipper — DWTS hook queued for pitch';
+  } else {
+    el.className = 'conf-tag conf-no';
+    el.textContent = '✓ Not waste/tipper';
+  }
+}
+
+// ═══════════════════════════════════════════
+// CALL STEPS
+// ═══════════════════════════════════════════
+var STEPS = [
+
+  // 0 — OPENER
+  function(){
+    return stage('Opening',
+      sline('"Could I speak to whoever looks after vehicle compliance, daily vehicle checks or transport operations please?"') +
+      sline('Once through: &ldquo;Hi [Name] — are your drivers doing their daily vehicle checks on paper or digitally at the moment?&rdquo;','sm')
+    ) +
+    card('What happened?',
+      bgrid(
+        bb('bb-gr','✓ Yes — they do','nextStep()'),
+        bb('bb-mu','✗ No HGVs','notRel()')
+      ) +
+      bgrid(
+        bb('bb-am','Wrong person','showTransportAsk()'),
+        bb('bb-bl','📵 No Answer / VM','noAnswer("no_answer")')
+      )
+    );
+  },
+
+  // 2 — DISCOVER
+  function(){
+    return stage('Discover — Check Process',
+      sline('"And are you doing your walkaround checks on paper or have you gone digital?"')
+    ) +
+    card('Current process?',
+      bgrid(
+        bb('bb-am','📄 Paper / Nothing','setCD("digital",false);nextStep()'),
+        bb('bb-bl','📱 Already Digital','setCD("digital",true);showDigital()')
+      )
+    ) +
+    card('Fleet size — tap to select',
+      '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;">' +
+      fleetPairs.map(function(p){
+        return '<button class="btn-sm'+(A.cd.fleet===p[1]?' on':'')+'" id="'+p[0]+'" onclick="pickFleet(\''+p[0]+'\',\''+p[1]+'\')">'+p[1]+'</button>';
+      }).join('') +
+      '</div>'
+    ) +
+    card('Waste / tipper / grab operator?',
+      bgrid(
+        bb('bb-gr','✓ Yes','setWaste(true)'),
+        bb('bb-mu','✗ No','setWaste(false)')
+      ) +
+      '<div id="waste-conf" class="conf-tag" style="min-height:4px;'+(A.cd.waste===true?'display:block;':'display:none;')+'">' +
+      (A.cd.waste===true?'✓ Waste/tipper — DWTS hook queued':'') +
+      '</div>'
+    ) +
+    '<button class="btn btn-or" onclick="nextStep()" style="margin-top:4px;">Continue to pitch →</button>';
+  },
+
+  // 3 — PITCH
+  function(){
+    var dwts = A.cd.waste ?
+      '<div class="alert-am"><div class="albl">⚠️ DWTS Hook — use this</div><ul class="bul lt">' +
+      '<li>From Oct 2026 — waste receiving sites go fully digital</li>' +
+      '<li>Paper WTNs won\'t be accepted at the tip face from that point</li>' +
+      '<li>Their receiving sites hit this deadline before they do</li>' +
+      '<li>Get set up now before the October rush</li>' +
+      '</ul></div>' : '';
+    var pts = A.cd.digital ?
+      ['Paying more than 70p/vehicle/week? We\'re almost certainly cheaper',
+       'Locked into a standard template? We customise to your fleet',
+       'Changes made same day — not in a ticket queue',
+       'No contract, no minimum term, cancel any time'] :
+      ['Digital walkaround check — done in 60 seconds on any smartphone',
+       'You see any defect flagged instantly — no chasing paper',
+       'DVSA-ready audit trail — timestamped, signed, stored automatically',
+       'We customise the checklist to your fleet on setup',
+       '70p per vehicle per week — 7-day free trial, no card details required'];
+    return dwts +
+      stage('The Pitch','<ul class="bul dk">'+pts.map(function(p){return '<li>'+p+'</li>';}).join('')+'</ul>') +
+      '<button class="btn btn-or" onclick="nextStep()">Still with me →</button>' +
+      '<button class="btn btn-out mb0" onclick="go(\'objs\')">🛡️ Objection came up</button>';
+  },
+
+  // 4 — ASK & INTEREST
+  function(){
+    return stage('The Ask',
+      sline('"What vehicles do you run, and roughly how many have you got?"') +
+      sline('"It takes 2 minutes to sign up and you get a free demo check — no card details required. What\'s the best email for you?"','sm')
+    ) +
+    card('How did it land?',
+      '<div class="igrid">' +
+      '<button class="ib hot" onclick="setCallInt(\'hot\')">🔥 Hot — wants trial now</button>' +
+      '<button class="ib warm" onclick="setCallInt(\'warm\')">✅ Warm — wants info</button>' +
+      '<button class="ib cold" onclick="setCallInt(\'cold\')">❄️ Cold — not now</button>' +
+      '<button class="ib nr" onclick="setCallInt(\'not_relevant\')">✗ Not relevant</button>' +
+      '</div>'
+    );
+  },
+
+  // 5 — CLOSE
+  function(){
+    var i = A.cd.interest;
+    if (i==='hot'||i==='warm') {
+      return '<div class="alert-gr">' +
+        '<div class="albl">✅ Warm Lead — Close & Hand Off</div>' +
+        '<div class="hscript">"Perfect [Name] — I\'ll get my colleague to drop you a WhatsApp with the trial link right now. He can walk you through it if needed. What number\'s best for that?"</div>' +
+        '<button class="wa-btn" onclick="waHandoff()">💬 Send WhatsApp to Darren</button>' +
+        '</div>' +
+        stage('Get the Email',
+          sline('"And the best email? I\'ll send the link directly — app.checkatruck.co.uk"')
+        ) +
+        '<input class="finp" id="close-em" placeholder="Their email..." style="margin-bottom:12px;" oninput="setCD(\'em\',this.value)">' +
+        '<button class="btn btn-or" onclick="goLog()">📋 Log This Call</button>';
+    } else {
+      return stage('Closing',
+        sline('"No pressure at all [Name] — website is app.checkatruck.co.uk, free to try, no card details required."')
+      ) +
+      '<button class="btn btn-or" onclick="goLog()">📋 Log This Call</button>' +
+      '<button class="btn btn-out mb0" onclick="IN_CALL=false;go(\'dash\')">← Back to Dashboard</button>';
+    }
+  }
+];
+
+// STEP HELPERS
+function stage(lbl, body) {
+  return '<div class="stage"><div class="slbl">'+lbl+'</div>'+body+'</div>';
+}
+function sline(txt, cls) {
+  return '<div class="sline'+(cls?' '+cls:'')+'">' + txt + '</div>';
+}
+function card(lbl, body) {
+  return '<div class="card"><div class="ct">'+lbl+'</div>'+body+'</div>';
+}
+function bgrid(a,b) { return '<div class="bgrid">'+a+b+'</div>'; }
+function bb(cls,lbl,fn) { return '<button class="bb '+cls+'" onclick="'+fn+'">'+lbl+'</button>'; }
+
+// TALLY HELPERS
+function countDial() {
+  if (A._dialCounted) return;
+  A._dialCounted = true;
+  adj('dials',1);
+}
+function countConv() {
+  if (A._convCounted) return;
+  A._convCounted = true;
+  adj('conv',1);
+}
+
+// ═══════════════════════════════════════════
+// GATEKEEPER FLOW
+// ═══════════════════════════════════════════
+function showTransportAsk() {
+  document.getElementById('call-cnt').innerHTML =
+    stage('Ask for Transport',
+      sline('"Could I speak to someone in the transport department please?"')
+    ) +
+    card('What happened?',
+      bgrid(
+        bb('bb-gr','✓ Put through','nextStep()'),
+        bb('bb-am','Gatekeeper','showGK()')
+      ) +
+      bgrid(
+        bb('bb-bl','📳 Voicemail','noAnswer("voicemail")'),
+        bb('bb-bl','📵 No Answer','noAnswer("no_answer")')
+      )
+    );
+}
+
+function showGK() {
+  countDial();
+  document.getElementById('call-cnt').innerHTML =
+    stage('Gatekeeper — Get Through',
+      '<ul class="bul dk">' +
+      '<li>"Could I speak to whoever looks after the vehicles or transport?"</li>' +
+      '<li>"Is that the owner or is there a transport manager?"</li>' +
+      '<li>Get their name before asking to be put through</li>' +
+      '<li>"What\'s the best time to catch them — morning usually?"</li>' +
+      '</ul>'
+    ) +
+    card('What happened?',
+      bgrid(bb('bb-gr','✓ Put through','STEP=1;renderStep()'), bb('bb-am','Got a name','gkName()')) +
+      bgrid(bb('bb-bl','📅 Callback later','gkCallback()'), bb('bb-mu','📄 Forms to office','gkForms()'))
+    );
+}
+
+function gkName() {
+  document.getElementById('call-cnt').innerHTML =
+    stage('Got a Name — Note It',
+      '<ul class="bul dk"><li>Next call: ask for them by name — cuts straight through</li><li>"Hi, could I speak to [Name] please?"</li></ul>'
+    ) +
+    '<input class="finp" id="gk-nm" placeholder="Decision maker name..." style="margin-bottom:8px;">' +
+    '<input class="finp" id="gk-tm" placeholder="Best time to call back..." style="margin-bottom:12px;">' +
+    '<button class="btn btn-or" onclick="saveGKName()">📋 Log & Move On</button>';
+}
+function saveGKName() {
+  A.cd.ct = v('gk-nm');
+  A.cd.notes = 'Ask for '+A.cd.ct+' — best time: '+v('gk-tm');
+  A.cd.interest = 'cold';
+  goLog();
+}
+
+function gkCallback() {
+  document.getElementById('call-cnt').innerHTML =
+    stage('Callback — Get a Time',
+      '<ul class="bul dk"><li>"What\'s the best time to catch them?"</li><li>Get specific — morning, afternoon, a day</li><li>Try a different time to your last attempt</li></ul>'
+    ) +
+    '<input class="finp" id="gk-cb" placeholder="Best callback time..." style="margin-bottom:12px;">' +
+    '<button class="btn btn-or" onclick="saveGKCB()">📋 Log Callback</button>';
+}
+function saveGKCB() {
+  A.cd.notes = 'Gatekeeper — callback at: '+v('gk-cb');
+  A.cd.interest = 'cold';
+  goLog();
+}
+
+function gkForms() {
+  document.getElementById('call-cnt').innerHTML =
+    stage('Forms to the Office',
+      '<ul class="bul dk">' +
+      '<li>"No problem — who would be the right person to speak to?"</li>' +
+      '<li>Get their name and a direct number if possible</li>' +
+      '<li>"Could I send some info over for them?"</li>' +
+      '<li>Get best email — send link with a short note</li>' +
+      '</ul>'
+    ) +
+    stage('One-liner to send',
+      sline('"Hi [Name], I spoke to your office about CheckaTruck — digital walkaround checks for HGV fleets, 70p/vehicle/week, 7-day free trial, no card details required. app.checkatruck.co.uk"','sm')
+    ) +
+    '<input class="finp" id="gk-dm" placeholder="Decision maker name..." style="margin-bottom:8px;">' +
+    '<input class="finp" id="gk-em" placeholder="Email address..." style="margin-bottom:12px;">' +
+    '<button class="btn btn-or" onclick="saveGKForms()">📋 Log & Move On</button>';
+}
+function saveGKForms() {
+  A.cd.ct = v('gk-dm'); A.cd.em = v('gk-em');
+  A.cd.notes = 'Forms to office — DM: '+A.cd.ct;
+  A.cd.interest = 'cold';
+  goLog();
+}
+
+// ═══════════════════════════════════════════
+// ALREADY DIGITAL
+// ═══════════════════════════════════════════
+function showDigital() {
+  document.getElementById('call-cnt').innerHTML =
+    stage('Already Digital — Compete',
+      sline('"That\'s great — what are you using at the moment?"')
+    ) +
+    card('Listen, then pivot on',
+      '<ul class="bul lt">' +
+      '<li>We\'re 70p/vehicle/week — what are you paying at the moment?</li>' +
+      '<li>Locked into a standard template? We customise to your fleet</li>' +
+      '<li>Changes done same day — not in a ticket queue</li>' +
+      '<li>No contract, no minimum term — ever</li>' +
+      '</ul>'
+    ) +
+    '<button class="btn btn-or" onclick="jumpStep(4)">→ Move to close</button>' +
+    '<button class="btn btn-out mb0" onclick="goLog()">📋 Log and move on</button>';
+}
+
+// ═══════════════════════════════════════════
+// NO ANSWER / NOT RELEVANT
+// ═══════════════════════════════════════════
+function noAnswer(type) {
+  countDial();
+  document.getElementById('call-cnt').innerHTML =
+    stage(type==='voicemail'?'Voicemail':'No Answer',
+      '<ul class="bul dk">'+(type==='voicemail'?
+        '<li>Don\'t leave a message on first attempt</li><li>Try a different time of day</li><li>Morning calls tend to get through better</li>':
+        '<li>Try a different time of day next attempt</li><li>Note the time you called</li>'
+      )+'</ul>'
+    ) +
+    '<button class="btn btn-or" onclick="goLog()">📋 Quick Log</button>' +
+    '<button class="btn btn-out mb0" onclick="IN_CALL=false;go(\'dash\')">← Dashboard</button>';
+}
+
+function notRel() {
+  countDial();
+  A.cd.interest = 'not_relevant';
+  goLog();
+}
+
+// ═══════════════════════════════════════════
+// CALL INTEREST + HANDOFF
+// ═══════════════════════════════════════════
+function setCallInt(level) {
+  A.cd.interest = level;
+  if (level==='hot'||level==='warm') { adj('warm',1); }
+  nextStep();
+}
+
+function waHandoff() {
+  var msg = 'Hi — warm lead 🔥\n' +
+    (A.cd.co   ? 'Company: '+A.cd.co+'\n'        : '') +
+    (A.cd.ct   ? 'Contact: '+A.cd.ct+'\n'        : '') +
+    (A.cd.ph   ? 'Phone: '+A.cd.ph+'\n'          : '') +
+    (A.cd.fleet? 'Fleet: '+A.cd.fleet+' vehicles\n':'') +
+    (A.cd.waste? '⚠️ Waste/tipper — DWTS angle\n'  : '') +
+    '\nTrial link: app.checkatruck.co.uk';
+  window.open('https://wa.me/?text='+encodeURIComponent(msg),'_blank');
+}
+
+// ═══════════════════════════════════════════
+// LOG
+// ═══════════════════════════════════════════
+function goLog() { IN_CALL = false; go('log'); }
+
+function initLog() {
+  // Pre-fill from call data
+  set('l-co', A.cd.co||'');
+  set('l-jt', A.cd.jt||'');
+  set('l-ct', A.cd.ct||'');
+  set('l-ph', A.cd.ph||'');
+  set('l-em', A.cd.em||'');
+  set('l-nt', A.cd.notes||'');
+  if (A.cd.waste) setSelectVal('l-ty','waste');
+  // Interest
+  A.logInt = A.cd.interest || '';
+  syncIntBtns();
+  renderPred();
+  checkSig();
+  var st = document.getElementById('l-status');
+  if(st){st.textContent='';st.style.color='';}
+}
+
+function setInt(level) {
+  A.logInt = level;
+  syncIntBtns();
+}
+
+function syncIntBtns() {
+  var map = {hot:'hot',warm:'warm',cold:'cold',not_relevant:'nr'};
+  ['hot','warm','cold','nr'].forEach(function(k){
+    var el = document.getElementById('ib-'+k); if(el) el.className='ib';
+  });
+  if (!A.logInt) return;
+  var cls = map[A.logInt];
+  var el = document.getElementById('ib-'+(A.logInt==='not_relevant'?'nr':A.logInt));
+  if(el && cls) el.className='ib '+cls;
+}
+
+function renderPred() {
+  var el = document.getElementById('l-pred'); if(!el) return;
+  var cfg = {
+    hot:  {c:'high', l:'High conversion signal', t:'Send trial link now. Follow up within 2 hours.'},
+    warm: {c:'mid',  l:'Warm — needs nurturing',  t:'WhatsApp handoff. Follow up within 24 hours.'},
+    cold: {c:'low',  l:'Low signal — park it',    t:'Log callback in 4–6 weeks. Move on.'},
+    not_relevant: {c:'low', l:'Not relevant', t:'Log for reference. Move on.'}
+  };
+  var k = A.logInt || A.cd.interest;
+  if(!k||!cfg[k]){el.innerHTML='';return;}
+  var d=cfg[k];
+  el.innerHTML='<div class="pred '+d.c+'"><div class="pred-lbl">'+d.l+'</div><div class="pred-txt">'+d.t+'</div></div>';
+}
+
+function checkSig() {
+  var fleet = gv('l-fl')||'';
+  var type  = gv('l-ty')||'';
+  var reasons = [];
+  if (type==='waste') reasons.push('Waste/tipper operator — DWTS receiving site deadline Oct 2026');
+  if (['5-9','10-19','20+'].indexOf(fleet)>-1) reasons.push('Fleet of '+fleet+' — Manage tier relevant');
+  var el=document.getElementById('l-sig');
+  var rl=document.getElementById('l-sig-list');
+  if(!el||!rl)return;
+  if(reasons.length){
+    el.style.display='block';
+    rl.innerHTML=reasons.map(function(r){return '<li>'+r+'</li>';}).join('');
+  } else { el.style.display='none'; }
+}
+
+function submitLog() {
+  var co=trim('l-co'), ct=trim('l-ct'), ph=trim('l-ph');
+  var em=trim('l-em'), nt=trim('l-nt');
+  var jt=trim('l-jt'), ns=gv('l-ns');
+  var dm=gv('l-dm'), fl=gv('l-fl'), pr=gv('l-pr'), ty=gv('l-ty');
+  var cbt=gv('l-cbt'), interest=A.logInt;
+  var st=document.getElementById('l-status');
+
+  if(!co){st.textContent='⚠ Company name required';st.style.color='var(--rd)';return;}
+  if(!interest){st.textContent='⚠ Set an interest level';st.style.color='var(--rd)';return;}
+
+  var today=new Date().toLocaleDateString('en-GB');
+  var mng = ty==='waste'||['5-9','10-19','20+'].indexOf(fl)>-1;
+
+  if(cbt&&(interest==='warm'||interest==='cold')) {
+    A.callbacks.push({co:co,ct:ct,ph:ph,time:cbt,interest:interest,notes:nt});
+    adj('cbs',1);
+  }
+  if(interest==='hot'||interest==='warm') {
+    A.hotlist.push({co:co,ct:ct,ph:ph,interest:interest,fleet:fl,type:ty,manage:mng,date:today,notes:nt});
+  }
+
+  save();
+  refreshDash();
+
+  var imap={hot:'Hot Lead',warm:'Interested',cold:'Callback',not_relevant:'Not Relevant'};
+  var payload={
+    tab:'Lead Tracker',company:co,contactName:ct,jobTitle:jt,phone:ph,
+    source:'Cold Call',status:imap[interest]||interest,fleetSize:fl,
+    dateAdded:today,lastContact:today,
+    nextAction:ns||( cbt?'Callback '+new Date(cbt).toLocaleDateString('en-GB'):'' ),
+    owner:A.user,
+    notes:nt+(em?' | Email: '+em:'')+(mng?' [MANAGE PIPELINE]':''),
+    outcome:interest
+  };
+
+  push(payload,function(ok){
+    st.style.color=ok?'var(--gr)':'var(--am)';
+    st.textContent=ok?'✓ Saved and logged to Sheets':'✓ Saved locally — connect Sheets in Setup when ready';
+  });
+
+  // Reset for next call
+  A.cd={};
+  A.logInt='';
+}
+
+// ═══════════════════════════════════════════
+// CALLBACKS
+// ═══════════════════════════════════════════
+function renderCBs() {
+  var el=document.getElementById('cbs-list');
+  if(!A.callbacks.length){el.innerHTML='<div class="empty"><div class="empty-ic">📋</div><div class="empty-tx">No callbacks yet.<br>They appear here after logging a call.</div></div>';return;}
+  el.innerHTML=A.callbacks.map(function(c,i){
+    var dt=c.time?new Date(c.time).toLocaleString('en-GB',{dateStyle:'short',timeStyle:'short'}):'No time set';
+    return '<div class="cb-item"><div class="cb-info">' +
+      '<div class="cb-co">'+c.co+'</div>' +
+      '<div class="cb-det">'+(c.ct||'Unknown')+' · '+(c.ph||'—')+'</div>' +
+      '<div class="cb-time">📅 '+dt+'</div>' +
+      (c.notes?'<div class="cb-det" style="margin-top:4px;font-style:italic;">'+c.notes.substring(0,80)+'</div>':'') +
+      '</div><div class="cb-acts">' +
+      '<button class="btn-sm" style="background:var(--grb);color:var(--gr);" onclick="cbDone('+i+')">✓</button>' +
+      '<button class="btn-sm" style="background:var(--rdb);color:var(--rd);" onclick="cbDone('+i+')">✗</button>' +
+      '</div></div>';
+  }).join('');
+}
+function cbDone(i){A.callbacks.splice(i,1);save();renderCBs();refreshDash();}
+
+// ═══════════════════════════════════════════
+// HOT LIST
+// ═══════════════════════════════════════════
+function renderHot() {
+  var el=document.getElementById('hot-list');
+  if(!A.hotlist.length){el.innerHTML='<div class="empty"><div class="empty-ic">🔥</div><div class="empty-tx">No hot leads yet.<br>Hot and warm leads appear here.</div></div>';return;}
+  el.innerHTML=A.hotlist.map(function(h,i){
+    return '<div class="hot-item"><div style="display:flex;justify-content:space-between;align-items:flex-start;">' +
+      '<div><div style="font-weight:700;font-size:15px;">'+h.co+'</div>' +
+      '<div style="font-size:13px;color:var(--mu);margin-top:2px;">'+(h.ct||'')+((h.ph)?' · '+h.ph:'')+'</div>' +
+      '<div style="margin-top:6px;">' +
+      '<span class="tag '+(h.interest==='hot'?'tag-hot':'tag-warm')+'">'+(h.interest==='hot'?'🔥 Hot':'✅ Warm')+'</span>' +
+      (h.manage?'<span class="tag tag-pu">⚡ Manage</span>':'')+'</div>' +
+      (h.notes?'<div style="font-size:13px;color:var(--mu);margin-top:6px;font-style:italic;">'+h.notes.substring(0,100)+'</div>':'') +
+      '</div><button class="btn-sm" style="background:var(--rdb);color:var(--rd);flex-shrink:0;" onclick="rmHot('+i+')">✗</button>' +
+      '</div></div>';
+  }).join('');
+}
+function rmHot(i){A.hotlist.splice(i,1);save();renderHot();refreshDash();}
+
+// ═══════════════════════════════════════════
+// OBJECTIONS
+// ═══════════════════════════════════════════
+function tog(el){
+  el.classList.toggle('open');
+  el.nextElementSibling.classList.toggle('open');
+}
+
+// ═══════════════════════════════════════════
+// EMAIL GENERATOR
+// ═══════════════════════════════════════════
+function genEmail() {
+  var co  = (document.getElementById('l-co')  || {}).value || '';
+  var ct  = (document.getElementById('l-ct')  || {}).value || '';
+  var int = A.logInt || A.cd.interest || '';
+  var name = ct || 'there';
+  var warm = int === 'hot' || int === 'warm';
+  var body = warm
+    ? 'Hi ' + name + ',\n\nGood to speak with you today' + (co ? ' at ' + co : '') + '.\n\nAs discussed, CheckATruck is a digital daily walkaround check system built specifically for HGV operators. Drivers complete checks on their phone, defects are flagged instantly, and you have a full DVSA-ready audit trail stored automatically.\n\nWe build the check form to mirror your existing paperwork — any changes you want, we factor those in. So drivers are doing the same checks, just on their phone.\n\nNext step — a 15-minute call directly with the developer. Send your current daily check sheet over before that call and we will have your digital version built and ready to show you.\n\nI will follow up shortly. Any questions just reply to this.\n\n' + (A.user || 'Daz') + '\nCheckATruck\napp.checkatruck.co.uk'
+    : 'Hi ' + name + ',\n\nGood to speak with you today' + (co ? ' at ' + co : '') + '. No pressure at all — just dropping this over so you have it.\n\nCheckATruck is a digital daily walkaround check system built specifically for HGV operators. Drivers complete checks on their phone, defects are flagged instantly, and you have a full DVSA-ready audit trail stored automatically.\n\nWe build the check form to mirror your existing paperwork — so nothing changes for drivers other than ditching the paper.\n\nFree 7-day trial — no card details required.\n\nFeel free to forward this to whoever looks after your vehicles if that is more useful.\n\n' + (A.user || 'Daz') + '\nCheckATruck\napp.checkatruck.co.uk';
+  return body;
+}
+
+function showEmailPanel() {
+  var panel = document.getElementById('email-panel');
+  if (!panel) return;
+  panel.style.display = panel.style.display === 'none' ? 'block' : 'none';
+  if (panel.style.display === 'block') {
+    document.getElementById('email-body').value = genEmail();
+  }
+}
+
+function copyEmail() {
+  var ta = document.getElementById('email-body');
+  if (!ta) return;
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(ta.value).then(function(){ toast('✓ Email copied'); });
+  } else {
+    ta.select(); document.execCommand('copy'); toast('✓ Email copied');
+  }
+}
+
+// ═══════════════════════════════════════════
+// SHEETS
+// ═══════════════════════════════════════════
+function push(payload, cb) {
+  if(!A.wh){if(cb)cb(false);return;}
+  fetch(A.wh,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload),mode:'no-cors'})
+    .then(function(){if(cb)cb(true);}).catch(function(){if(cb)cb(false);});
+}
+
+function pushTally() {
+  push({tab:'Daily Call Log',date:new Date().toLocaleDateString('en-GB'),owner:A.user,
+    dials:A.tally.dials,conv:A.tally.conv,warm:A.tally.warm,cbs:A.tally.cbs,demos:A.tally.demos},
+    function(ok){toast(ok?'✓ Tally pushed to Sheets':'⚠ Check webhook URL in Setup');});
+}
+
+function saveWH() {
+  A.wh=(document.getElementById('wh-url').value||'').trim();
+  save();
+  var s=document.getElementById('wh-status');
+  if(s)s.textContent=A.wh?'✓ Saved':'';
+}
+
+function testWH() {
+  if(!A.wh){toast('Paste webhook URL first');return;}
+  push({tab:'Lead Tracker',company:'TEST',contactName:'Test',source:'Test',status:'Test',
+    owner:A.user,dateAdded:new Date().toLocaleDateString('en-GB'),lastContact:new Date().toLocaleDateString('en-GB'),notes:'Companion test'},
+    function(ok){toast(ok?'✓ Test sent — check Lead Tracker':'⚠ Could not reach webhook');});
+}
+
+function copyCode() {
+  var code=document.getElementById('script-code').textContent;
+  if(navigator.clipboard){navigator.clipboard.writeText(code).then(function(){toast('✓ Code copied');});}
+  else{var t=document.createElement('textarea');t.value=code;document.body.appendChild(t);t.select();document.execCommand('copy');document.body.removeChild(t);toast('✓ Code copied');}
+}
+
+// ═══════════════════════════════════════════
+// UTILS
+// ═══════════════════════════════════════════
+function toast(msg) {
+  var t=document.createElement('div');
+  t.textContent=msg;
+  t.style.cssText='position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:var(--nv);color:#fff;padding:12px 20px;border-radius:12px;font-weight:700;font-size:14px;z-index:9999;max-width:88vw;text-align:center;pointer-events:none;';
+  document.body.appendChild(t);
+  setTimeout(function(){if(t.parentNode)t.parentNode.removeChild(t);},2400);
+}
+
+function v(id)    { var e=document.getElementById(id); return e?e.value:''; }
+function trim(id) { return v(id).trim(); }
+function gv(id)   { return v(id); }
+function set(id,val) { var e=document.getElementById(id); if(e)e.value=val; }
+function setSelectVal(id,val) { var e=document.getElementById(id); if(e)e.value=val; }
+</script>
+</body>
+</html>
