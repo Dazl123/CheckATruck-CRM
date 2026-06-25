@@ -887,6 +887,7 @@ function setWaste(val) {
   A.cd.waste = val;
   var el = document.getElementById('waste-conf');
   if (!el) return;
+  el.style.display = 'block';
   if (val) {
     el.className = 'conf-tag conf-yes';
     el.textContent = '✓ Waste/tipper — DWTS hook queued for pitch';
@@ -894,6 +895,11 @@ function setWaste(val) {
     el.className = 'conf-tag conf-no';
     el.textContent = '✓ Not waste/tipper';
   }
+  // Update button states visually
+  var yBtn = document.querySelector('.bb-gr');
+  var nBtn = document.querySelector('.bb-mu');
+  if (yBtn) yBtn.style.opacity = val ? '1' : '0.5';
+  if (nBtn) nBtn.style.opacity = val ? '0.5' : '1';
 }
 
 // ═══════════════════════════════════════════
@@ -905,35 +911,29 @@ var STEPS = [
   function(){
     return stage('Opening',
       sline('"Could I speak to whoever looks after vehicle compliance, daily vehicle checks or transport operations please?"') +
-      sline('Once through: &ldquo;Hi [Name] — are your drivers doing their daily vehicle checks on paper or digitally at the moment?&rdquo;','sm')
+      sline('Once through: &ldquo;Hi [Name] — good to speak with you.&rdquo;','sm')
     ) +
     card('What happened?',
       bgrid(
-        bb('bb-gr','✓ Yes — they do','nextStep()'),
+        bb('bb-gr','✓ Got through — right person','nextStep()'),
         bb('bb-mu','✗ No HGVs','notRel()')
       ) +
       bgrid(
         bb('bb-am','Wrong person','showTransportAsk()'),
-        bb('bb-bl','📵 No Answer / VM','noAnswer("no_answer")')
+        bb('bb-bl','📵 No Answer / VM','noAnswerVM()')
       )
     );
   },
 
   // 2 — DISCOVER
   function(){
-    return stage('Discover — Check Process',
-      sline('"And are you doing your walkaround checks on paper or have you gone digital?"')
-    ) +
-    card('Current process?',
-      bgrid(
-        bb('bb-am','📄 Paper / Nothing','setCD("digital",false);nextStep()'),
-        bb('bb-bl','📱 Already Digital','setCD("digital",true);showDigital()')
-      )
+    return stage('Discover',
+      sline('\"Roughly how many vehicles are you running?\"')
     ) +
     card('Fleet size — tap to select',
       '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;">' +
       fleetPairs.map(function(p){
-        return '<button class="btn-sm'+(A.cd.fleet===p[1]?' on':'')+'" id="'+p[0]+'" onclick="pickFleet(\''+p[0]+'\',\''+p[1]+'\')">'+p[1]+'</button>';
+        return '<button class="btn-sm'+(A.cd.fleet===p[1]?' on':'')+'" id="'+p[0]+'" onclick="pickFleet(\'' +p[0]+ '\',\'' +p[1]+ '\')">' +p[1]+ '</button>';
       }).join('') +
       '</div>'
     ) +
@@ -942,14 +942,21 @@ var STEPS = [
         bb('bb-gr','✓ Yes','setWaste(true)'),
         bb('bb-mu','✗ No','setWaste(false)')
       ) +
-      '<div id="waste-conf" class="conf-tag" style="min-height:4px;'+(A.cd.waste===true?'display:block;':'display:none;')+'">' +
-      (A.cd.waste===true?'✓ Waste/tipper — DWTS hook queued':'') +
-      '</div>'
+      '<div id="waste-conf" class="conf-tag" style="min-height:4px;display:none;"></div>'
     ) +
-    '<button class="btn btn-or" onclick="nextStep()" style="margin-top:4px;">Continue to pitch →</button>';
+    stage('Check Process',
+      sline('\"And are you doing your walkaround checks on paper or have you gone digital?\"')
+    ) +
+    card('Current process?',
+      bgrid(
+        bb('bb-am','📄 Paper / Nothing','setPaper()'),
+        bb('bb-bl','📱 Already Digital','setDigital()')
+      )
+    ) +
+    '<button class="btn btn-or" onclick="nextStep()" style="margin-top:4px;">Skip to pitch →</button>';
   },
 
-  // 3 — PITCH
+// 3 — PITCH
   function(){
     var dwts = A.cd.waste ?
       '<div class="alert-am"><div class="albl">⚠️ DWTS Hook — use this</div><ul class="bul lt">' +
@@ -1014,6 +1021,12 @@ var STEPS = [
   }
 ];
 
+// ANSWER WRAPPERS — avoids quote conflicts in onclick attributes
+function setPaper() { setCD('digital',false); nextStep(); }
+function setDigital() { setCD('digital',true); showDigital(); }
+function noAnswerVM() { noAnswer('no_answer'); }
+function noAnswerVoicemail() { noAnswer('voicemail'); }
+
 // STEP HELPERS
 function stage(lbl, body) {
   return '<div class="stage"><div class="slbl">'+lbl+'</div>'+body+'</div>';
@@ -1053,8 +1066,8 @@ function showTransportAsk() {
         bb('bb-am','Gatekeeper','showGK()')
       ) +
       bgrid(
-        bb('bb-bl','📳 Voicemail','noAnswer("voicemail")'),
-        bb('bb-bl','📵 No Answer','noAnswer("no_answer")')
+        bb('bb-bl','📳 Voicemail','noAnswerVoicemail()'),
+        bb('bb-bl','📵 No Answer','noAnswerVM()')
       )
     );
 }
